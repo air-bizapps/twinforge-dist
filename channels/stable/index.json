@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "keyId": "2026-08-canary",
   "channel": "stable",
-  "sequence": 14,
+  "sequence": 15,
   "versions": [
     {
       "version": "2026.1028.1",
@@ -87,6 +87,12 @@
       "version": "2026.1124.0",
       "publishedAt": "2026-11-24T17:48:00.578Z",
       "schemaHead": 253,
+      "schemaCompatibleFrom": "2026.1124.0"
+    },
+    {
+      "version": "2026.1201.0",
+      "publishedAt": "2026-12-03T14:00:18.013Z",
+      "schemaHead": 262,
       "schemaCompatibleFrom": "2026.1124.0"
     }
   ]
