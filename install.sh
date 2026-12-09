@@ -17,6 +17,13 @@
 #                           testing against a local manifest.
 #   TWINFORGE_HOME          overrides the install root (default: ~/.twinforge),
 #                           matching what the installed server itself honors.
+#                           A non-default root is treated as a second install:
+#                           its channel and home are recorded inside it, while
+#                           the user's PATH and shell channel are left alone.
+#   TWINFORGE_REGISTER_USER_ENV
+#                           set to 1/true/yes/on to opt a second install into
+#                           the same user PATH and shell-channel registration
+#                           the default install performs.
 #   TWINFORGE_DIST_PUBKEY_FILE
 #                           a PEM public key to accept manifest signatures
 #                           from, INSTEAD OF the keys built into this script,
@@ -688,6 +695,55 @@ remember_channel() {
   fi
 }
 
+write_installation_metadata() {
+  mkdir -p "$APP_DIR" \
+    || fail "Could not create $APP_DIR to record this installation's channel and home."
+  recorded_home="$(cd "$TWINFORGE_HOME_DIR" && pwd -P)" \
+    || fail "Could not resolve $TWINFORGE_HOME_DIR to record this installation's home."
+  channel_tmp="$APP_DIR/channel.$$"
+  home_tmp="$APP_DIR/data-home.$$"
+  if ! printf '%s\n' "$CHANNEL" > "$channel_tmp"; then
+    fail "Could not record the $CHANNEL channel in $APP_DIR/channel."
+  fi
+  if ! mv "$channel_tmp" "$APP_DIR/channel"; then
+    fail "Could not record the $CHANNEL channel in $APP_DIR/channel."
+  fi
+  if ! printf '%s\n' "$recorded_home" > "$home_tmp"; then
+    fail "Could not record this installation's home in $APP_DIR/data-home."
+  fi
+  if ! mv "$home_tmp" "$APP_DIR/data-home"; then
+    fail "Could not record this installation's home in $APP_DIR/data-home."
+  fi
+}
+
+user_environment_registration_enabled() {
+  [ "$IS_DEFAULT_INSTALL" = "1" ] && return 0
+  case "${TWINFORGE_REGISTER_USER_ENV:-}" in
+    1 | true | yes | on) return 0 ;;
+  esac
+  return 1
+}
+
+register_user_environment() {
+  if user_environment_registration_enabled; then
+    add_bin_to_path
+    remember_channel
+  fi
+}
+
+print_installation_identity() {
+  if [ "$IS_DEFAULT_INSTALL" = "1" ]; then
+    return 0
+  fi
+  say "" \
+    "Second installation details:" \
+    "  TWINFORGE_HOME=$TWINFORGE_HOME_DIR" \
+    "  TWINFORGE_CHANNEL=${TWINFORGE_CHANNEL:-<unset>} (recorded for this installation: $CHANNEL)" \
+    "  launcher: $APP_DIR/bin/twinforge" \
+    "Your user PATH and shell channel were not changed. To opt into that registration," \
+    "re-run with TWINFORGE_REGISTER_USER_ENV=1."
+}
+
 # Say what the next command actually is, and say it truthfully. This text has
 # been wrong twice, in opposite directions, and both times because it described
 # an intention rather than the code:
@@ -806,6 +862,13 @@ main() {
   [ -n "${HOME:-}" ] || fail "\$HOME is not set. TwinForge needs it to know where to install."
   TWINFORGE_HOME_DIR="${TWINFORGE_HOME:-$HOME/.twinforge}"
   APP_DIR="$TWINFORGE_HOME_DIR/app"
+  trimmed_home="${TWINFORGE_HOME_DIR%/}"
+  trimmed_default="${HOME%/}/.twinforge"
+  if [ "$trimmed_home" = "$trimmed_default" ]; then
+    IS_DEFAULT_INSTALL=1
+  else
+    IS_DEFAULT_INSTALL=0
+  fi
 
   # --- Platform detection ----------------------------------------------------
 
@@ -982,8 +1045,9 @@ installer cannot read is a publishing bug, not something to work around."
   if [ -f "$INSTALLED_MARKER" ] && [ -x "$APP_DIR/bin/twinforge" ]; then
     say "TwinForge $VERSION is already installed."
     point_current "$VERSION_DIR"
-    add_bin_to_path
-    remember_channel
+    write_installation_metadata
+    register_user_environment
+    print_installation_identity
     print_next_steps
     exit 0
   fi
@@ -1080,8 +1144,9 @@ The download may be corrupted or tampered with. Try again, and if it keeps happe
       "Check that $VERSION_DIR is writable, then re-run this script."
 
   point_current "$VERSION_DIR"
-  add_bin_to_path
-  remember_channel
+  write_installation_metadata
+  register_user_environment
+  print_installation_identity
   print_next_steps
 }
 
