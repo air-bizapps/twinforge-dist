@@ -17,8 +17,9 @@ irm https://dist.twinforge.webjump.ai/install.ps1 | iex
 ```
 
 Ambos instalam do canal `stable` por padrão. Para receber cada release antes, instale do `canary`:
-`TWINFORGE_CHANNEL=canary`. O instalador grava o canal escolhido (no arquivo de inicialização do
-shell, ou como variável de ambiente do usuário no Windows), e as atualizações seguem vindo dele.
+`TWINFORGE_CHANNEL=canary`. O instalador grava o canal escolhido dentro da própria instalação, em
+`<home>/app/channel`, e as atualizações dessa instalação seguem vindo dele. Na instalação padrão ele
+também registra o canal no ambiente do usuário por compatibilidade com instalações e shells antigas.
 
 ### O que precisa estar instalado
 
@@ -46,7 +47,8 @@ passo; o segundo é o enrollment.
 | Variável | Efeito |
 |---|---|
 | `TWINFORGE_CHANNEL` | canal a instalar (padrão `stable`); o instalador o grava para as atualizações seguirem no mesmo canal |
-| `TWINFORGE_HOME` | raiz da instalação (padrão `~/.twinforge`, `%USERPROFILE%\.twinforge` no Windows) |
+| `TWINFORGE_HOME` | raiz da instalação (padrão `~/.twinforge`, `%USERPROFILE%\.twinforge` no Windows). Um valor diferente do padrão cria uma segunda instalação isolada |
+| `TWINFORGE_REGISTER_USER_ENV` | `1`, `true`, `yes` ou `on` faz uma segunda instalação também alterar PATH/canal do usuário; sem essa opção explícita ela não altera |
 | `TWINFORGE_DIST_BASE_URL` | base que serve `channels/<canal>.json`. Override de teste local; use para apontar a um manifest servido na sua máquina |
 | `TWINFORGE_DIST_PUBKEY_FILE` | (`install.sh`) PEM de chave pública a aceitar **no lugar** das chaves embutidas, sob o id `local-test`. Para testar um manifest assinado localmente |
 | `TWINFORGE_DIST_PUBKEY_MODULUS_FILE` | (`install.ps1`) o mesmo, com o módulo em base64 numa linha — o 5.1 não tem parser de PEM, então é outro conteúdo e por isso outro nome |
@@ -57,6 +59,27 @@ verificação, e isso é decisão, não esquecimento.
 `TWINFORGE_DIST_BASE_URL` é a única que muda de onde o instalador busca. Ela é definida por quem
 roda o script, não pelo manifest, e por isso aceita `http://` além de `https://` — um servidor
 local de teste não tem certificado. Tudo que o **manifest** aponta é obrigatoriamente `https://`.
+
+### Segunda instalação na mesma máquina
+
+Para manter uma instância dedicada ao lado da instalação padrão, defina `TWINFORGE_HOME` antes de
+instalar:
+
+```sh
+export TWINFORGE_HOME="$HOME/.twinforge-dev"
+curl -fsSL https://dist.twinforge.webjump.ai/install.sh | sh
+```
+
+```powershell
+$env:TWINFORGE_HOME = "$env:USERPROFILE\.twinforge-dev"
+irm https://dist.twinforge.webjump.ai/install.ps1 | iex
+```
+
+Com `TWINFORGE_HOME` diferente do padrão, o instalador **não** altera o `PATH` nem o canal do usuário.
+Ele grava `<home>/app/channel` e `<home>/app/data-home`; o updater e o launcher leem esses arquivos,
+então cada instalação mantém seu canal e seus dados mesmo quando o terminal herdou variáveis da outra.
+O instalador imprime os valores efetivos e o caminho do launcher ao final. Para registrar essa segunda
+instalação no ambiente do usuário mesmo assim, rode com `TWINFORGE_REGISTER_USER_ENV=1`.
 
 ## O contrato do manifest
 

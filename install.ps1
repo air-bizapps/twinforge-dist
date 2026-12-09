@@ -16,7 +16,14 @@
 #                           testing against a local manifest.
 #   TWINFORGE_HOME          overrides the install root (default:
 #                           $env:USERPROFILE\.twinforge), matching what the
-#                           installed server itself honors.
+#                           installed server itself honors. A non-default root
+#                           is treated as a second install: its channel and home
+#                           are recorded inside it, while the user's PATH and
+#                           TWINFORGE_CHANNEL are left alone.
+#   TWINFORGE_REGISTER_USER_ENV
+#                           set to 1/true/yes/on to opt a second install into
+#                           the same user PATH and channel registration the
+#                           default install performs.
 #   TWINFORGE_DIST_PUBKEY_MODULUS_FILE
 #                           a file holding one line of base64: the modulus of
 #                           an RSA public key to accept manifest signatures
@@ -273,6 +280,17 @@ if ((-not $env:TWINFORGE_HOME) -and (-not $env:USERPROFILE)) {
 }
 $HomeDir = if ($env:TWINFORGE_HOME) { $env:TWINFORGE_HOME } else { Join-Path $env:USERPROFILE ".twinforge" }
 $AppDir = Join-Path $HomeDir "app"
+$DefaultHome = if ($env:USERPROFILE) { Join-Path $env:USERPROFILE ".twinforge" } else { "" }
+$IsDefaultHome = $false
+if ($DefaultHome) {
+    $IsDefaultHome = [string]::Equals(
+        [System.IO.Path]::GetFullPath($HomeDir).TrimEnd('\', '/'),
+        [System.IO.Path]::GetFullPath($DefaultHome).TrimEnd('\', '/'),
+        [System.StringComparison]::OrdinalIgnoreCase
+    )
+}
+$RegisterUserEnvironmentValue = if ($env:TWINFORGE_REGISTER_USER_ENV) { $env:TWINFORGE_REGISTER_USER_ENV.ToLowerInvariant() } else { "" }
+$RegisterUserEnvironment = @("1", "true", "yes", "on") -contains $RegisterUserEnvironmentValue
 
 # --- Transport ------------------------------------------------------------------
 # Windows PowerShell 5.1 on an image that has not been updated negotiates
@@ -801,9 +819,37 @@ function Add-BinToUserPath {
     }
 }
 
+function Write-InstallationMetadata {
+    $channelPath = Join-Path $AppDir "channel"
+    $homePath = Join-Path $AppDir "data-home"
+    $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
+    try {
+        New-Item -ItemType Directory -Path $AppDir -Force | Out-Null
+        [System.IO.File]::WriteAllText($channelPath, "$Channel`n", $utf8NoBom)
+        [System.IO.File]::WriteAllText($homePath, ([System.IO.Path]::GetFullPath($HomeDir) + "`n"), $utf8NoBom)
+    } catch {
+        Fail "TwinForge is installed, but this installation's channel and home could not be recorded under $AppDir.`n$($_.Exception.Message)"
+    }
+}
+
+function Register-UserEnvironment {
+    if ($IsDefaultHome -or $RegisterUserEnvironment) {
+        Add-BinToUserPath
+        Set-UserChannel
+    }
+}
+
 function Write-NextSteps {
     Write-Host ""
     Write-Host "TwinForge $Version is installed at $AppDir."
+    if (-not $IsDefaultHome) {
+        Write-Host ""
+        Write-Host "Second installation details:"
+        Write-Host "  `$env:TWINFORGE_HOME = $($env:TWINFORGE_HOME)"
+        Write-Host "  `$env:TWINFORGE_CHANNEL = $($env:TWINFORGE_CHANNEL) (recorded for this installation: $Channel)"
+        Write-Host "  launcher: $LauncherPath"
+        Write-Host "Your user PATH and TWINFORGE_CHANNEL were not changed. To opt into that registration, re-run with TWINFORGE_REGISTER_USER_ENV=1."
+    }
     Write-Host ""
     Write-Host "Start it with:"
     Write-Host ""
@@ -1048,8 +1094,8 @@ $LauncherPath = Join-Path (Join-Path $AppDir "bin") "twinforge.cmd"
 if ((Test-Path -LiteralPath $InstalledMarker -PathType Leaf) -and (Test-Path -LiteralPath $LauncherPath -PathType Leaf)) {
     Write-Host "TwinForge $Version is already installed."
     Set-Current $VersionDir
-    Add-BinToUserPath
-    Set-UserChannel
+    Write-InstallationMetadata
+    Register-UserEnvironment
     Write-NextSteps
     # `return`, not `exit`: at the top level of the block (not inside a
     # function) it ends the block the same way reaching its closing brace
@@ -1309,8 +1355,8 @@ try {
 }
 
 Set-Current $VersionDir
-Add-BinToUserPath
-Set-UserChannel
+Write-InstallationMetadata
+Register-UserEnvironment
 Write-NextSteps
 
 # The closing brace of the block opened at the top of the file, and the `&`
