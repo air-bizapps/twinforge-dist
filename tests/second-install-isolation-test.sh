@@ -79,6 +79,28 @@ register_user_environment >/dev/null 2>&1
 check "the default install still writes PATH" 1 "$(has_line "export PATH=\"\$PATH:$APP_DIR/bin\"" "$HOME/.zshrc")"
 check "the default install still writes the channel" 1 "$(has_line 'export TWINFORGE_CHANNEL="stable"' "$HOME/.zshrc")"
 
+fresh_case old-payload-refused
+mkdir -p "$APP_DIR/bin"
+printf '%s\n' '# old launcher without metadata support' > "$APP_DIR/bin/twinforge"
+out="$(assert_isolated_payload_supported 2>&1)"
+status=$?
+check "an old payload is refused for an isolated install" 1 "$status"
+check "the refusal names the missing launcher support" 1 "$(printf '%s\n' "$out" | grep -c 'too old for an isolated second installation')"
+
+fresh_case old-payload-opt-in
+mkdir -p "$APP_DIR/bin"
+printf '%s\n' '# old launcher without metadata support' > "$APP_DIR/bin/twinforge"
+TWINFORGE_REGISTER_USER_ENV=1
+export TWINFORGE_REGISTER_USER_ENV
+assert_isolated_payload_supported >/dev/null 2>&1
+check "explicit legacy registration bypasses the payload guard" 0 "$?"
+
+fresh_case new-payload-allowed
+mkdir -p "$APP_DIR/bin"
+printf '%s\n' '# launcher reading data-home' > "$APP_DIR/bin/twinforge"
+assert_isolated_payload_supported >/dev/null 2>&1
+check "a launcher with metadata support passes the guard" 0 "$?"
+
 fresh_case printed-details
 TWINFORGE_CHANNEL=canary
 export TWINFORGE_CHANNEL

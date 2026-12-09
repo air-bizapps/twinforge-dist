@@ -716,12 +716,31 @@ write_installation_metadata() {
   fi
 }
 
-user_environment_registration_enabled() {
-  [ "$IS_DEFAULT_INSTALL" = "1" ] && return 0
+user_environment_registration_opted_in() {
   case "${TWINFORGE_REGISTER_USER_ENV:-}" in
     1 | true | yes | on) return 0 ;;
   esac
   return 1
+}
+
+user_environment_registration_enabled() {
+  [ "$IS_DEFAULT_INSTALL" = "1" ] && return 0
+  user_environment_registration_opted_in
+}
+
+launcher_supports_installation_metadata() {
+  [ -f "$1" ] && grep -q 'data-home' "$1"
+}
+
+assert_isolated_payload_supported() {
+  [ "$IS_DEFAULT_INSTALL" = "1" ] && return 0
+  user_environment_registration_opted_in && return 0
+  if launcher_supports_installation_metadata "$APP_DIR/bin/twinforge"; then
+    return 0
+  fi
+  fail "This channel's TwinForge payload is too old for an isolated second installation." \
+    "Its launcher does not read the installation-local channel/data-home metadata this installer records, so continuing would silently use the first installation's home or the default channel." \
+    "Re-run after the channel publishes a release with the isolated-install launcher, or re-run with TWINFORGE_REGISTER_USER_ENV=1 to use the legacy user-environment registration instead."
 }
 
 register_user_environment() {
@@ -1044,6 +1063,7 @@ installer cannot read is a publishing bug, not something to work around."
 
   if [ -f "$INSTALLED_MARKER" ] && [ -x "$APP_DIR/bin/twinforge" ]; then
     say "TwinForge $VERSION is already installed."
+    assert_isolated_payload_supported
     point_current "$VERSION_DIR"
     write_installation_metadata
     register_user_environment
@@ -1139,6 +1159,7 @@ The download may be corrupted or tampered with. Try again, and if it keeps happe
   [ -x "$APP_DIR/bin/twinforge" ] \
     || fail "$APP_DIR/bin/twinforge is still not executable after chmod." \
       "A filesystem mounted noexec, or an ACL denying execution, would do this. Fix that and re-run this script."
+  assert_isolated_payload_supported
   touch "$INSTALLED_MARKER" \
     || fail "TwinForge $VERSION is installed, but the marker at $INSTALLED_MARKER could not be written, so re-running would download it all over again." \
       "Check that $VERSION_DIR is writable, then re-run this script."

@@ -832,6 +832,17 @@ function Write-InstallationMetadata {
     }
 }
 
+function Test-InstallationMetadataLauncher([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
+    return [bool](Select-String -LiteralPath $Path -Pattern 'data-home' -SimpleMatch -Quiet)
+}
+
+function Assert-IsolatedPayloadSupported([string]$LauncherToCheck) {
+    if ($IsDefaultHome -or $RegisterUserEnvironment) { return }
+    if (Test-InstallationMetadataLauncher $LauncherToCheck) { return }
+    Fail "This channel's TwinForge payload is too old for an isolated second installation.`nIts launcher does not read the installation-local channel/data-home metadata this installer records, so continuing would silently use the first installation's home or the default channel.`nRe-run after the channel publishes a release with the isolated-install launcher, or re-run with TWINFORGE_REGISTER_USER_ENV=1 to use the legacy user-environment registration instead."
+}
+
 function Register-UserEnvironment {
     if ($IsDefaultHome -or $RegisterUserEnvironment) {
         Add-BinToUserPath
@@ -1093,6 +1104,7 @@ $LauncherPath = Join-Path (Join-Path $AppDir "bin") "twinforge.cmd"
 # test, and the script reports an install that is not there.
 if ((Test-Path -LiteralPath $InstalledMarker -PathType Leaf) -and (Test-Path -LiteralPath $LauncherPath -PathType Leaf)) {
     Write-Host "TwinForge $Version is already installed."
+    Assert-IsolatedPayloadSupported $LauncherPath
     Set-Current $VersionDir
     Write-InstallationMetadata
     Register-UserEnvironment
@@ -1334,6 +1346,7 @@ try {
     } catch {
         Fail "TwinForge $Version is unpacked at $VersionDir, but the launcher at $LauncherPath could not be replaced.`nThe launcher that was there is untouched. A TwinForge still running is the usual cause -- close it and re-run this script.`n$($_.Exception.Message)"
     }
+    Assert-IsolatedPayloadSupported $LauncherPath
     try {
         New-Item -ItemType File -Path $InstalledMarker -Force | Out-Null
     } catch {
