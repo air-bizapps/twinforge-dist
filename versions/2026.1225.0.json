@@ -1,0 +1,30 @@
+{
+  "kind": "twinforge-version",
+  "schemaVersion": 1,
+  "keyId": "2026-08-canary",
+  "version": "2026.1225.0",
+  "artifacts": {
+    "darwin-arm64": {
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-darwin-arm64.tar.gz",
+      "sha256": "d8143e6ea9e225e084c25ba90f76ecf3e1b3c0475874736b64010023b4c37a53",
+      "sizeBytes": 246910930
+    },
+    "darwin-x64": {
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-darwin-x64.tar.gz",
+      "sha256": "10b611df59dab7ccd89d5625c6cdda05eb2e6fe6f1d26b80680ecd9cef9097af",
+      "sizeBytes": 250126683
+    },
+    "linux-x64": {
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-linux-x64.tar.gz",
+      "sha256": "71a4edc0df84ac0419f061164cd6dcb16fc988b99e4f1971ff5aaa6c846014e8",
+      "sizeBytes": 190089259
+    },
+    "win-x64": {
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-win-x64.tar.gz",
+      "sha256": "c3920895b4e3b5af13470806dbe2ebf8703ff7f086479691260d7ee2061eaf7a",
+      "sizeBytes": 145945671
+    }
+  },
+  "schemaHead": 302,
+  "schemaCompatibleFrom": "2026.1225.0"
+}
