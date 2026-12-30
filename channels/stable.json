@@ -2,29 +2,29 @@
   "schemaVersion": 2,
   "channel": "stable",
   "keyId": "2026-08-canary",
-  "sequence": 18,
-  "version": "2026.1225.0",
-  "minSupported": "2026.1209.0",
+  "sequence": 19,
+  "version": "2026.1229.0",
+  "minSupported": "2026.1225.0",
   "artifacts": {
     "darwin-arm64": {
-      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-darwin-arm64.tar.gz",
-      "sha256": "d8143e6ea9e225e084c25ba90f76ecf3e1b3c0475874736b64010023b4c37a53",
-      "sizeBytes": 246910930
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1229.0/twinforge-2026.1229.0-darwin-arm64.tar.gz",
+      "sha256": "9abc9c6c7f2b220ca93b95c4ffaec1e970a780e3efc29c0807c1b8927e793c6b",
+      "sizeBytes": 246902511
     },
     "darwin-x64": {
-      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-darwin-x64.tar.gz",
-      "sha256": "10b611df59dab7ccd89d5625c6cdda05eb2e6fe6f1d26b80680ecd9cef9097af",
-      "sizeBytes": 250126683
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1229.0/twinforge-2026.1229.0-darwin-x64.tar.gz",
+      "sha256": "724672a201354c3fd43697dfd5035bde5c6c8b59151050ca83bbf57192a4781a",
+      "sizeBytes": 250111330
     },
     "linux-x64": {
-      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-linux-x64.tar.gz",
-      "sha256": "71a4edc0df84ac0419f061164cd6dcb16fc988b99e4f1971ff5aaa6c846014e8",
-      "sizeBytes": 190089259
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1229.0/twinforge-2026.1229.0-linux-x64.tar.gz",
+      "sha256": "25d18220614ecfb7fdf07f82f6f9c3ec63b138c9680bba56394c8bcf2af2a317",
+      "sizeBytes": 190069027
     },
     "win-x64": {
-      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1225.0/twinforge-2026.1225.0-win-x64.tar.gz",
-      "sha256": "c3920895b4e3b5af13470806dbe2ebf8703ff7f086479691260d7ee2061eaf7a",
-      "sizeBytes": 145945671
+      "url": "https://github.com/air-bizapps/twinforge-dist/releases/download/tfapp.v2026.1229.0/twinforge-2026.1229.0-win-x64.tar.gz",
+      "sha256": "4ae500c6e5a4a34e28f5fc8d57ae0d521a468b17a6b71168fac52724780fe035",
+      "sizeBytes": 145936513
     }
   }
 }
